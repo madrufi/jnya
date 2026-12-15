@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cek Pesanan — JNYA.ID</title>
+  <style>
+    :root {
+      --bg-base: #141615;
+      --header-bg: #12241b;
+      --card-bg: #1e2120;
+      --box-bg: #151817;
+      --border-subtle: #2e3331;
+      --bottle-btn: #166534;
+      --bottle-btn-hover: #15803d;
+      --lunas-green: #86efac;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .topbar {
+      width: 100%;
+      background-color: var(--header-bg);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(134, 239, 172, 0.14);
+    }
+    .dot { height: 10px; width: 10px; background-color: var(--lunas-green); border-radius: 50%; display: inline-block; }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      padding: 24px 18px 40px;
+    }
+
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; color: #ffffff; }
+    .subtitle { color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 24px; }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .form-label { text-align: center; font-size: 14px; font-weight: 600; margin-bottom: 18px; color: #e5e7eb; }
+
+    .pin-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .pin-input {
+      width: 58px;
+      height: 64px;
+      background-color: var(--box-bg);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      color: var(--lunas-green);
+      font-size: 26px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .pin-input:focus { border-color: var(--lunas-green); }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background-color: var(--bottle-btn);
+      color: #ffffff;
+      border: 1px solid rgba(134, 239, 172, 0.25);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background-color: var(--bottle-btn-hover); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .result-header {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+    .customer-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; color: #ffffff; }
+    .customer-meta { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .item-left { flex: 1; }
+    .item-right {
+      text-align: right;
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .item-price { color: #f3f4f6; font-weight: 600; }
+
+    .item-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .item-pill-lunas {
+      background-color: rgba(74, 222, 128, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+    .item-pill-belum {
+      background-color: rgba(251, 191, 36, 0.14);
+      color: #fde047;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .item-subnote {
+      font-size: 11px;
+      color: #fde047;
+      margin-top: 2px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .status-box {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .status-lunas {
+      background-color: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+      color: #86efac;
+    }
+    .status-belum {
+      background-color: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: #fde047;
+    }
+
+    .shipping-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 20px 0 10px;
+      text-transform: uppercase;
+    }
+    .shipping-box {
+      background-color: var(--box-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .shipping-box:last-child { margin-bottom: 0; }
+    .shipping-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 5px 0;
+      font-size: 13px;
+    }
+    .shipping-row span:first-child { color: var(--text-muted); white-space: nowrap; }
+    .shipping-items {
+      text-align: right;
+      color: #e5e7eb;
+      line-height: 1.45;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+    .error-msg {
+      text-align: center;
+      color: #fca5a5;
+      font-size: 14px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="dot"></span>
+    <span>JNYA.ID</span>
+  </div>
+
+  <div class="container">
+    <h1>Cek Pesanan — JNYA.ID</h1>
+    <p class="subtitle">Masukkan 4 digit terakhir nomor WA kamu buat lihat rincian dan cara bayarnya.</p>
+
+    <div class="card">
+      <div class="form-label">4 digit terakhir nomor WA kamu</div>
+      <div class="pin-group">
+        <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-input" id="p1">
+        <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-input" id="p2">
+        <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-input" id="p3">
+        <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-input" id="p4">
+      </div>
+      <button type="button" class="btn-submit" id="btnCek" onclick="cekData()">Cek Pesanan</button>
+    </div>
+
+    <div id="hasilContainer"></div>
+
+    <p class="footer-note">
+      Halaman ini khusus pesanan JNYA.ID. Kalau ada yang keliru, chat admin ya.
+    </p>
+  </div>
+
+  <script>
+    // TEMPEL LINK /exec APPS SCRIPT KAMU DI BARIS BAWAH INI:
+    var API_URL = https://script.google.com/macros/s/AKfycbwXoY28obVJSOm_5CTnVCc0fyuSrFmP7nPcxyXLfgacLyLeqeNSu7dn9aof-RWJFozm/exec;
+
+    var defaultStatus = 'Dalam antrian packing..';
+    var inputs = [
+      document.getElementById('p1'),
+      document.getElementById('p2'),
+      document.getElementById('p3'),
+      document.getElementById('p4')
+    ];
+
+    inputs.forEach(function(input, idx) {
+      input.addEventListener('input', function() {
+        var val = input.value.replace(/[^0-9]/g, '');
+        if (val.length > 1) {
+          var chars = val.split('');
+          for (var i = 0; i < 4; i++) {
+            if (inputs[i] && chars[i]) inputs[i].value = chars[i];
+          }
+          inputs[3].focus();
+          return;
+        }
+        input.value = val;
+        if (val.length === 1 && idx < 3) inputs[idx + 1].focus();
+      });
+
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace') {
+          if (input.value === '' && idx > 0) {
+            inputs[idx - 1].value = '';
+            inputs[idx - 1].focus();
+            e.preventDefault();
+          }
+        } else if (e.key === 'Enter') {
+          cekData();
+        }
+      });
+    });
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+    }
+
+    function renderHasil(data) {
+      var container = document.getElementById('hasilContainer');
+      if (!data || data.length === 0) {
+        container.innerHTML = '<div class="card error-msg">Pesanan dengan 4 digit tersebut tidak ditemukan. Pastikan nomor sudah benar.</div>';
+        return;
+      }
+
+      var html = '';
+      data.forEach(function(order) {
+        var isLunas = Number(order.sisaTagihan) <= 0;
+        var boxClass = isLunas ? 'status-lunas' : 'status-belum';
+        
+        var itemsHtml = '';
+        order.items.forEach(function(item) {
+          var hargaText = item.harga > 0 ? formatRupiah(item.harga) : '';
+          var itemLunas = Number(item.sisa) <= 0;
+          var pillClass = itemLunas ? 'item-pill-lunas' : 'item-pill-belum';
+          var pillText = itemLunas ? 'Lunas' : 'Belum Lunas';
+          var detailBayar = itemLunas
+            ? ''
+            : '<div class="item-subnote">Sisa ' + formatRupiah(item.sisa) + '</div>';
+
+          itemsHtml += '<div class="item-row">' +
+            '<div class="item-left">' +
+              '<div>' + item.nama + '</div>' +
+              detailBayar +
+            '</div>' +
+            '<div class="item-right">' +
+              '<span class="item-price">' + hargaText + '</span>' +
+              '<span class="item-pill ' + pillClass + '">' + pillText + '</span>' +
+            '</div>' +
+          '</div>';
+        });
+
+        var statusMessage = isLunas 
+          ? '✅ Semua pesanan sudah lunas — makasih ya kak! Pesananmu lagi kami siapkan.'
+          : '⏳ Masih ada item yang belum lunas. Total sisa tagihan sebesar <b>' + formatRupiah(order.sisaTagihan) + '</b> ya kak.';
+
+        var shipmentsList = (order.shipments && order.shipments.length > 0)
+          ? order.shipments
+          : [{ ekspedisi: defaultStatus, resi: defaultStatus, items: [] }];
+
+        var shippingHtml = '';
+        shipmentsList.forEach(function(ship, idx) {
+          var titleLabel = shipmentsList.length > 1 ? 'PENGIRIMAN ' + (idx + 1) : 'PENGIRIMAN';
+          var shipItemsRow = '';
+          if (ship.items && ship.items.length > 0) {
+            var formattedList = ship.items.map(function(namaItm) {
+              return '• ' + namaItm;
+            }).join('<br>');
+            shipItemsRow = '<div class="shipping-row">' +
+              '<span>Barang</span>' +
+              '<div class="shipping-items">' + formattedList + '</div>' +
+            '</div>';
+          }
+
+          var ekspedisiVal = (ship.ekspedisi && ship.ekspedisi !== '-') ? ship.ekspedisi : defaultStatus;
+          var resiVal = (ship.resi && ship.resi !== '-') ? ship.resi : defaultStatus;
+
+          shippingHtml += '<div class="shipping-title">' + titleLabel + '</div>' +
+            '<div class="shipping-box">' +
+              shipItemsRow +
+              '<div class="shipping-row">' +
+                '<span>Ekspedisi</span>' +
+                '<strong style="color:white">' + ekspedisiVal + '</strong>' +
+              '</div>' +
+              '<div class="shipping-row">' +
+                '<span>No. resi</span>' +
+                '<span>' + resiVal + '</span>' +
+              '</div>' +
+            '</div>';
+        });
+
+        html += '<div class="card">' +
+          '<div class="result-header">' +
+            '<div class="customer-name">' + order.nama + '</div>' +
+            '<div class="customer-meta">WA ' + order.wa + '<br>' + order.kloter + '</div>' +
+          '</div>' +
+          '<div>' + itemsHtml + '</div>' +
+          '<div class="summary-row">' +
+            '<span>Sudah transfer</span>' +
+            '<span>' + formatRupiah(order.sudahTransfer) + '</span>' +
+          '</div>' +
+          '<div class="summary-total">' +
+            '<span>Sisa tagihan</span>' +
+            '<span>' + formatRupiah(order.sisaTagihan) + '</span>' +
+          '</div>' +
+          '<div class="status-box ' + boxClass + '">' +
+            '<span>' + statusMessage + '</span>' +
+          '</div>' +
+          shippingHtml +
+        '</div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    function cekData() {
+      var pin = inputs.map(function(el) { return el.value; }).join('');
+
+      if (pin.length < 4) {
+        alert('Masukkan 4 digit angka terlebih dahulu.');
+        return;
+      }
+
+      var btn = document.getElementById('btnCek');
+      var container = document.getElementById('hasilContainer');
+      btn.disabled = true;
+      btn.innerText = 'Mencari pesanan...';
+      container.innerHTML = '';
+
+      fetch(API_URL + '?pin=' + encodeURIComponent(pin))
+        .then(function(response) {
+          return response.json();
+        })
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Cek Pesanan';
+          renderHasil(res.data || []);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'Cek Pesanan';
+          container.innerHTML = '<div class="card error-msg">Gagal memuat data. Coba beberapa saat lagi.</div>';
+        });
+    }
+  </script>
+</body>
+</html>
