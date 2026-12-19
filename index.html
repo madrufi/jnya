@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -146,6 +146,11 @@
       color: #fde047;
       border: 1px solid rgba(251, 191, 36, 0.3);
     }
+    .item-paidnote {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
     .item-subnote {
       font-size: 11px;
       color: #fde047;
@@ -265,7 +270,6 @@
   </div>
 
   <script>
-    var API_URL = 'https://script.google.com/macros/s/AKfycbwXoY28obVJSOm_5CTnVCc0fyuSrFmP7nPcxyXLfgacLyLeqeNSu7dn9aof-RWJFozm/exec';
     var defaultStatus = 'Dalam antrian packing..';
     var inputs = [
       document.getElementById('p1'),
@@ -303,7 +307,7 @@
     });
 
     function formatRupiah(angka) {
-      return 'Rp. ' + Number(angka).toLocaleString('id-ID');
+      return 'Rp ' + Number(angka).toLocaleString('id-ID');
     }
 
     function cekData() {
@@ -320,12 +324,8 @@
       btn.innerText = 'Mencari pesanan...';
       container.innerHTML = '';
 
-      fetch(API_URL + '?pin=' + encodeURIComponent(pin))
-        .then(function(response) {
-          if (!response.ok) throw new Error('Jaringan bermasalah');
-          return response.json();
-        })
-        .then(function(res) {
+      google.script.run
+        .withSuccessHandler(function(res) {
           btn.disabled = false;
           btn.innerText = 'Cek Pesanan';
 
@@ -343,13 +343,21 @@
             
             var itemsHtml = '';
             order.items.forEach(function(item) {
-              var hargaText = item.harga > 0 ? formatRupiah(item.harga) : '';
-              var itemLunas = Number(item.sisa) <= 0;
+              var harga = Number(item.harga) || 0;
+              var sisa = Number(item.sisa) || 0;
+              var sudahBayarItem = Math.max(0, harga - sisa);
+
+              var hargaText = harga > 0 ? formatRupiah(harga) : '';
+              var itemLunas = sisa <= 0;
               var pillClass = itemLunas ? 'item-pill-lunas' : 'item-pill-belum';
               var pillText = itemLunas ? 'Lunas' : 'Belum Lunas';
+
+              var infoPaid = harga > 0
+                ? '<div class="item-paidnote">Sudah bayar ' + formatRupiah(sudahBayarItem) + '</div>'
+                : '';
               var detailBayar = itemLunas
-                ? ''
-                : '<div class="item-subnote">Sisa ' + formatRupiah(item.sisa) + '</div>';
+                ? infoPaid
+                : infoPaid + '<div class="item-subnote">Sisa ' + formatRupiah(sisa) + '</div>';
 
               itemsHtml += '<div class="item-row">' +
                 '<div class="item-left">' +
@@ -413,7 +421,7 @@
                 '<span>' + formatRupiah(order.sudahTransfer) + '</span>' +
               '</div>' +
               '<div class="summary-total">' +
-                '<span>Sisa tagihan</span>' +
+                '<span>Total sisa tagihan</span>' +
                 '<span>' + formatRupiah(order.sisaTagihan) + '</span>' +
               '</div>' +
               '<div class="status-box ' + boxClass + '">' +
@@ -425,11 +433,12 @@
 
           container.innerHTML = html;
         })
-        .catch(function(err) {
+        .withFailureHandler(function(err) {
           btn.disabled = false;
           btn.innerText = 'Cek Pesanan';
           container.innerHTML = '<div class="card error-msg">Gagal memuat data. Coba beberapa saat lagi.</div>';
-        });
+        })
+        .getPesananByPin(pin);
     }
   </script>
 </body>
