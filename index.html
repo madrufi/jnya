@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -270,6 +270,8 @@
   </div>
 
   <script>
+    // Dipakai otomatis saat dibuka di GitHub / Vercel / hosting luar
+    var API_URL = 'GANTI_DENGAN_URL_EXEC_TERBARU';
     var defaultStatus = 'Dalam antrian packing..';
     var inputs = [
       document.getElementById('p1'),
@@ -310,6 +312,121 @@
       return 'Rp ' + Number(angka).toLocaleString('id-ID');
     }
 
+    function renderHasil(res, btn, container) {
+      btn.disabled = false;
+      btn.innerText = 'Cek Pesanan';
+
+      var data = (res && res.data) ? res.data : [];
+
+      if (!data || data.length === 0) {
+        container.innerHTML = '<div class="card error-msg">Pesanan dengan 4 digit tersebut tidak ditemukan. Pastikan nomor sudah benar.</div>';
+        return;
+      }
+
+      var html = '';
+      data.forEach(function(order) {
+        var isLunas = Number(order.sisaTagihan) <= 0;
+        var boxClass = isLunas ? 'status-lunas' : 'status-belum';
+        
+        var itemsHtml = '';
+        order.items.forEach(function(item) {
+          var harga = Number(item.harga) || 0;
+          var sisa = Number(item.sisa) || 0;
+          var sudahBayarItem = Math.max(0, harga - sisa);
+
+          var hargaText = harga > 0 ? formatRupiah(harga) : '';
+          var itemLunas = sisa <= 0;
+          var pillClass = itemLunas ? 'item-pill-lunas' : 'item-pill-belum';
+          var pillText = itemLunas ? 'Lunas' : 'Belum Lunas';
+
+          var infoPaid = harga > 0
+            ? '<div class="item-paidnote">Sudah bayar ' + formatRupiah(sudahBayarItem) + '</div>'
+            : '';
+          var detailBayar = itemLunas
+            ? infoPaid
+            : infoPaid + '<div class="item-subnote">Sisa ' + formatRupiah(sisa) + '</div>';
+
+          itemsHtml += '<div class="item-row">' +
+            '<div class="item-left">' +
+              '<div>' + item.nama + '</div>' +
+              detailBayar +
+            '</div>' +
+            '<div class="item-right">' +
+              '<span class="item-price">' + hargaText + '</span>' +
+              '<span class="item-pill ' + pillClass + '">' + pillText + '</span>' +
+            '</div>' +
+          '</div>';
+        });
+
+        var statusMessage = isLunas 
+          ? '✅ Semua pesanan sudah lunas - makasih ya kak! Pesananmu lagi kami siapkan.'
+          : '⏳ Masih ada item yang belum lunas. Total sisa tagihan sebesar <b>' + formatRupiah(order.sisaTagihan) + '</b> ya kak.';
+
+        var shipmentsList = (order.shipments && order.shipments.length > 0)
+          ? order.shipments
+          : [{ ekspedisi: defaultStatus, resi: defaultStatus, items: [] }];
+
+        var shippingHtml = '';
+        shipmentsList.forEach(function(ship, idx) {
+          var titleLabel = shipmentsList.length > 1 ? 'PENGIRIMAN ' + (idx + 1) : 'PENGIRIMAN';
+          var shipItemsRow = '';
+          if (ship.items && ship.items.length > 0) {
+            var formattedList = ship.items.map(function(namaItm) {
+              return '• ' + namaItm;
+            }).join('<br>');
+            shipItemsRow = '<div class="shipping-row">' +
+              '<span>Barang</span>' +
+              '<div class="shipping-items">' + formattedList + '</div>' +
+            '</div>';
+          }
+
+          var ekspedisiVal = (ship.ekspedisi && ship.ekspedisi !== '-') ? ship.ekspedisi : defaultStatus;
+          var resiVal = (ship.resi && ship.resi !== '-') ? ship.resi : defaultStatus;
+
+          shippingHtml += '<div class="shipping-title">' + titleLabel + '</div>' +
+            '<div class="shipping-box">' +
+              shipItemsRow +
+              '<div class="shipping-row">' +
+                '<span>Ekspedisi</span>' +
+                '<strong style="color:white">' + ekspedisiVal + '</strong>' +
+              '</div>' +
+              '<div class="shipping-row">' +
+                '<span>No. resi</span>' +
+                '<span>' + resiVal + '</span>' +
+              '</div>' +
+            '</div>';
+        });
+
+        html += '<div class="card">' +
+          '<div class="result-header">' +
+            '<div class="customer-name">' + order.nama + '</div>' +
+            '<div class="customer-meta">WA ' + order.wa + '<br>' + order.kloter + '</div>' +
+          '</div>' +
+          '<div>' + itemsHtml + '</div>' +
+          '<div class="summary-row">' +
+            '<span>Sudah transfer</span>' +
+            '<span>' + formatRupiah(order.sudahTransfer) + '</span>' +
+          '</div>' +
+          '<div class="summary-total">' +
+            '<span>Total sisa tagihan</span>' +
+            '<span>' + formatRupiah(order.sisaTagihan) + '</span>' +
+          '</div>' +
+          '<div class="status-box ' + boxClass + '">' +
+            '<span>' + statusMessage + '</span>' +
+          '</div>' +
+          shippingHtml +
+        '</div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderError(btn, container) {
+      btn.disabled = false;
+      btn.innerText = 'Cek Pesanan';
+      container.innerHTML = '<div class="card error-msg">Gagal memuat data. Coba beberapa saat lagi.</div>';
+    }
+
     function cekData() {
       var pin = inputs.map(function(el) { return el.value; }).join('');
 
@@ -324,121 +441,21 @@
       btn.innerText = 'Mencari pesanan...';
       container.innerHTML = '';
 
-      google.script.run
-        .withSuccessHandler(function(res) {
-          btn.disabled = false;
-          btn.innerText = 'Cek Pesanan';
-
-          var data = (res && res.data) ? res.data : [];
-
-          if (!data || data.length === 0) {
-            container.innerHTML = '<div class="card error-msg">Pesanan dengan 4 digit tersebut tidak ditemukan. Pastikan nomor sudah benar.</div>';
-            return;
-          }
-
-          var html = '';
-          data.forEach(function(order) {
-            var isLunas = Number(order.sisaTagihan) <= 0;
-            var boxClass = isLunas ? 'status-lunas' : 'status-belum';
-            
-            var itemsHtml = '';
-            order.items.forEach(function(item) {
-              var harga = Number(item.harga) || 0;
-              var sisa = Number(item.sisa) || 0;
-              var sudahBayarItem = Math.max(0, harga - sisa);
-
-              var hargaText = harga > 0 ? formatRupiah(harga) : '';
-              var itemLunas = sisa <= 0;
-              var pillClass = itemLunas ? 'item-pill-lunas' : 'item-pill-belum';
-              var pillText = itemLunas ? 'Lunas' : 'Belum Lunas';
-
-              var infoPaid = harga > 0
-                ? '<div class="item-paidnote">Sudah bayar ' + formatRupiah(sudahBayarItem) + '</div>'
-                : '';
-              var detailBayar = itemLunas
-                ? infoPaid
-                : infoPaid + '<div class="item-subnote">Sisa ' + formatRupiah(sisa) + '</div>';
-
-              itemsHtml += '<div class="item-row">' +
-                '<div class="item-left">' +
-                  '<div>' + item.nama + '</div>' +
-                  detailBayar +
-                '</div>' +
-                '<div class="item-right">' +
-                  '<span class="item-price">' + hargaText + '</span>' +
-                  '<span class="item-pill ' + pillClass + '">' + pillText + '</span>' +
-                '</div>' +
-              '</div>';
-            });
-
-            var statusMessage = isLunas 
-              ? '✅ Semua pesanan sudah lunas - makasih ya kak! Pesananmu lagi kami siapkan.'
-              : '⏳ Masih ada item yang belum lunas. Total sisa tagihan sebesar <b>' + formatRupiah(order.sisaTagihan) + '</b> ya kak.';
-
-            var shipmentsList = (order.shipments && order.shipments.length > 0)
-              ? order.shipments
-              : [{ ekspedisi: defaultStatus, resi: defaultStatus, items: [] }];
-
-            var shippingHtml = '';
-            shipmentsList.forEach(function(ship, idx) {
-              var titleLabel = shipmentsList.length > 1 ? 'PENGIRIMAN ' + (idx + 1) : 'PENGIRIMAN';
-              var shipItemsRow = '';
-              if (ship.items && ship.items.length > 0) {
-                var formattedList = ship.items.map(function(namaItm) {
-                  return '• ' + namaItm;
-                }).join('<br>');
-                shipItemsRow = '<div class="shipping-row">' +
-                  '<span>Barang</span>' +
-                  '<div class="shipping-items">' + formattedList + '</div>' +
-                '</div>';
-              }
-
-              var ekspedisiVal = (ship.ekspedisi && ship.ekspedisi !== '-') ? ship.ekspedisi : defaultStatus;
-              var resiVal = (ship.resi && ship.resi !== '-') ? ship.resi : defaultStatus;
-
-              shippingHtml += '<div class="shipping-title">' + titleLabel + '</div>' +
-                '<div class="shipping-box">' +
-                  shipItemsRow +
-                  '<div class="shipping-row">' +
-                    '<span>Ekspedisi</span>' +
-                    '<strong style="color:white">' + ekspedisiVal + '</strong>' +
-                  '</div>' +
-                  '<div class="shipping-row">' +
-                    '<span>No. resi</span>' +
-                    '<span>' + resiVal + '</span>' +
-                  '</div>' +
-                '</div>';
-            });
-
-            html += '<div class="card">' +
-              '<div class="result-header">' +
-                '<div class="customer-name">' + order.nama + '</div>' +
-                '<div class="customer-meta">WA ' + order.wa + '<br>' + order.kloter + '</div>' +
-              '</div>' +
-              '<div>' + itemsHtml + '</div>' +
-              '<div class="summary-row">' +
-                '<span>Sudah transfer</span>' +
-                '<span>' + formatRupiah(order.sudahTransfer) + '</span>' +
-              '</div>' +
-              '<div class="summary-total">' +
-                '<span>Total sisa tagihan</span>' +
-                '<span>' + formatRupiah(order.sisaTagihan) + '</span>' +
-              '</div>' +
-              '<div class="status-box ' + boxClass + '">' +
-                '<span>' + statusMessage + '</span>' +
-              '</div>' +
-              shippingHtml +
-            '</div>';
-          });
-
-          container.innerHTML = html;
-        })
-        .withFailureHandler(function(err) {
-          btn.disabled = false;
-          btn.innerText = 'Cek Pesanan';
-          container.innerHTML = '<div class="card error-msg">Gagal memuat data. Coba beberapa saat lagi.</div>';
-        })
-        .getPesananByPin(pin);
+      // Deteksi otomatis: Apps Script vs GitHub / Vercel
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) { renderHasil(res, btn, container); })
+          .withFailureHandler(function() { renderError(btn, container); })
+          .getPesananByPin(pin);
+      } else {
+        fetch(API_URL + '?pin=' + encodeURIComponent(pin))
+          .then(function(response) {
+            if (!response.ok) throw new Error('Jaringan bermasalah');
+            return response.json();
+          })
+          .then(function(res) { renderHasil(res, btn, container); })
+          .catch(function() { renderError(btn, container); });
+      }
     }
   </script>
 </body>
