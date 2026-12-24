@@ -6,58 +6,58 @@
   <title>Cek Pesanan - JNYA.ID</title>
   <style>
     :root {
-      --bg: #0f1411;
-      --card: #161d18;
-      --card-inner: #1d2620;
-      --border: #2a362e;
-      --text: #e8f0ea;
-      --muted: #9eb5a8;
+      --bg: #ffffff;
+      --card: #ffffff;
+      --card-inner: #f5f7f6;
+      --border: #d6ddd9;
+      --text: #000000;
+      --muted: #4a5850;
       --accent: #1f7a3f;
       --accent-hover: #24914a;
-      --success-bg: #183624;
-      --success-text: #7ef0a6;
-      --warn-bg: #362a14;
-      --warn-text: #f5c96b;
+      --success-bg: #e3f6ea;
+      --success-text: #145a2c;
+      --warn-bg: #fff4d6;
+      --warn-text: #7a5200;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 28px 16px 48px; display: flex; justify-content: center; }
     .wrap { width: 100%; max-width: 480px; }
 
-    h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; color: #000000; }
     .subtitle { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
     .label-center { text-align: center; font-size: 13.5px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
 
     .pin-group { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
     .pin-box {
       width: 50px; height: 54px; text-align: center; font-size: 22px; font-weight: 700;
-      color: var(--success-text); background: var(--bg); border: 1.5px solid var(--border);
+      color: #000000; background: #ffffff; border: 1.5px solid var(--border);
       border-radius: 10px; outline: none; transition: border-color .15s;
     }
     .pin-box:focus { border-color: var(--accent-hover); }
 
     .btn {
       width: 100%; padding: 13px; border: none; border-radius: 10px;
-      background: var(--accent); color: #fff; font-size: 15px; font-weight: 700;
+      background: var(--accent); color: #ffffff; font-size: 15px; font-weight: 700;
       cursor: pointer; transition: background .15s;
     }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { opacity: .6; cursor: not-allowed; }
 
     .msg { text-align: center; font-size: 13px; margin-top: 12px; color: var(--muted); }
-    .msg.error { color: #ff8b8b; }
+    .msg.error { color: #b91c1c; }
 
     .order-head { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .order-name { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+    .order-name { font-size: 16px; font-weight: 700; letter-spacing: .3px; color: #000000; }
     .order-meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
 
     .item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-    .item-left { flex: 1; font-size: 13px; font-weight: 600; line-height: 1.45; }
+    .item-left { flex: 1; font-size: 13px; font-weight: 600; line-height: 1.45; color: #000000; }
     .item-sub { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 3px; }
     .item-right { text-align: right; white-space: nowrap; }
-    .item-price { font-size: 13px; font-weight: 700; }
+    .item-price { font-size: 13px; font-weight: 700; color: #000000; }
 
     .badge {
       display: inline-block; margin-top: 5px; padding: 2px 10px; border-radius: 999px;
@@ -71,16 +71,16 @@
     .sum-row.total { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
 
     .banner { padding: 12px 14px; border-radius: 10px; font-size: 12.5px; line-height: 1.5; margin-bottom: 16px; }
-    .banner.lunas { background: var(--success-bg); border: 1px solid #285c3b; color: var(--success-text); }
-    .banner.belum { background: var(--warn-bg); border: 1px solid #6b521f; color: var(--warn-text); }
+    .banner.lunas { background: var(--success-bg); border: 1px solid #9ad9b0; color: var(--success-text); }
+    .banner.belum { background: var(--warn-bg); border: 1px solid #ebd088; color: var(--warn-text); }
 
-    .ship-title { font-size: 14px; font-weight: 700; letter-spacing: .8px; color: #ffffff; text-transform: uppercase; margin-bottom: 8px; }
+    .ship-title { font-size: 14px; font-weight: 700; letter-spacing: .8px; color: #000000; text-transform: uppercase; margin-bottom: 8px; }
     .ship-box { background: var(--card-inner); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
     .ship-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; margin-bottom: 6px; }
     .ship-row:last-child { margin-bottom: 0; }
     .ship-label { color: var(--muted); white-space: nowrap; }
-    .ship-val { text-align: right; font-weight: 600; }
-    .ship-items { list-style: none; text-align: right; font-weight: 500; line-height: 1.45; }
+    .ship-val { text-align: right; font-weight: 600; color: #000000; }
+    .ship-items { list-style: none; text-align: right; font-weight: 500; line-height: 1.45; color: #000000; }
 
     .notes-card {
       background: var(--card);
@@ -91,18 +91,19 @@
       font-size: 12.5px;
       line-height: 1.6;
       color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
     .notes-title {
       font-size: 14px;
       font-weight: 700;
       letter-spacing: .8px;
-      color: var(--success-text);
+      color: var(--accent);
       text-transform: uppercase;
       margin-bottom: 10px;
     }
-    .notes-card p { margin-bottom: 10px; }
+    .notes-card p { margin-bottom: 10px; color: #000000; }
     .notes-card p:last-child { margin-bottom: 0; }
-    .notes-card a { color: var(--success-text); font-weight: 700; text-decoration: none; }
+    .notes-card a { color: var(--accent); font-weight: 700; text-decoration: none; }
     .notes-card a:hover { text-decoration: underline; }
 
     .footer-note {
@@ -143,7 +144,7 @@
   <script>
     // Di Apps Script (DEV) biarkan kosong ''.
     // Jika di-host di GitHub Pages, isi URL /exec Web App Production dari Owner:
-    var API_URL = 'https://script.google.com/macros/s/AKfycbxEDvNjumx9PjHE-VXDN5ny8mH8anbowpus6cnOdX9vuYjCkvooFysG_2ZzbjvMALTIuw/exec';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbxAJ3PQmlRaQAov4rfKSYllzeFmLKV1D3g5jy9HSY3t5gbKTsYICZ4oyTCr9N5ruR9Z/exec';
 
     var boxes = Array.prototype.slice.call(document.querySelectorAll('.pin-box'));
     var btnCek = document.getElementById('btnCek');
